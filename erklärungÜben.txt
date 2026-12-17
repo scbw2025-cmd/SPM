@@ -1,0 +1,394 @@
+Projekt: Ereigniserfassung
+1. Gesamtübersicht der vier Phasen
+Phase	Bestandteile	Lernziel
+1	Nur Python	Klassen, Objekte, Attribute, Methoden 
+    und Rückgabewerte verstehen
+2	Python + JSON	Externe Daten laden 
+    und für Berechnungen verwenden
+3	Python + JSON + Mock	Kommunikation simulieren 
+    und Daten übergeben
+4	Python + JSON + Mock + GUI	Eingaben entgegennehmen 
+    und Ergebnisse anzeigen
+Die Entwicklung sieht so aus:
+PHASE 1
+Nur Python
+   |
+   v
+Eingabe → Berechnung → Ergebnis
+   |
+   v
+PHASE 2
+Python + JSON
+   |
+   v
+Eingabe → JSON laden → Berechnung → Ergebnis
+   |
+   v
+PHASE 3
+Python + JSON + Mock
+   |
+   v
+Eingabe → JSON → Berechnung → Mock → Timestamp
+   |
+   v
+PHASE 4
+Python + JSON + Mock + GUI
+   |
+   v
+GUI → Eingabe → JSON → Berechnung
+                         |
+                         v
+                       Mock
+                         |
+                         v
+                    GUI-Ausgabe
+
+
+_______________________________
+Phase 1 – Nur Python
+Ziel: Die grundlegende Python-Logik verstehen.
+
+Keine JSON-Datei, kein Mock, keine GUI.
+Projektstruktur
+Ereigniserfassung/
+│
+└── main.py
+
+main.py
+class Ereigniserfassung:
+
+    # Konstruktor
+    def __init__(self, multiplikator):
+
+        self.multiplikator = multiplikator
+
+    # Methode zur Berechnung
+    def berechnen(self, eingabe):
+
+        ergebnis = eingabe * self.multiplikator
+
+        return ergebnis
+
+
+# Objekt erstellen
+app = Ereigniserfassung(2)
+
+# Eingabe
+eingabe = 10
+
+# Berechnung aufrufen
+ergebnis = app.berechnen(eingabe)
+
+# Ergebnis anzeigen
+print("Ergebnis:", ergebnis)
+
+
+
+Was passiert hier?
+Code	Bedeutung
+class Ereigniserfassung	Klasse erstellen
+__init__	Konstruktor
+self.multiplikator	Attribut
+eingabe	Parameter
+Ereigniserfassung(2)	Objekt erstellen
+berechnen()	Methode aufrufen
+return ergebnis	Rückgabewert
+print()	Ergebnis anzeigen
+
+__________________________________
+
+Phase 2 – Python + JSON
+Ziel: Daten aus einer externen Datei laden 
+und für die Berechnung verwenden.
+
+Neu ist die JSON-Datei.
+Projektstruktur
+Ereigniserfassung/
+│
+├── main.py
+└── berechnung.json
+
+berechnung.json
+{
+    "multiplikator": 2
+}
+
+main.py
+import json
+
+
+class Ereigniserfassung:
+
+    # Konstruktor
+    def __init__(self):
+
+        pass
+
+    # Methode zur Berechnung
+    def berechnen(self, eingabe):
+
+        with open("berechnung.json", "r") as datei:
+
+            daten = json.load(datei)
+
+        multiplikator = daten["multiplikator"]
+
+        ergebnis = eingabe * multiplikator
+
+        return ergebnis
+
+
+# Objekt erstellen
+app = Ereigniserfassung()
+
+# Eingabe
+eingabe = 10
+
+# Berechnung aufrufen
+ergebnis = app.berechnen(eingabe)
+
+# Ergebnis anzeigen
+print("Ergebnis:", ergebnis)
+
+
+
+Was ist neu?
+Bestandteil	Bedeutung
+import json	JSON-Bibliothek importieren
+open()	Datei öffnen
+"""r"""	Lesemodus
+json.load()	JSON-Daten laden
+"daten[""multiplikator""]"	Wert aus JSON auslesen
+
+_____________________________________
+
+Phase 3 – Python + JSON + Mock
+Ziel: Eine Kommunikation zwischen 
+      zwei Programmteilen simulieren.
+
+Neu ist die Datei mock.py.
+Projektstruktur
+Ereigniserfassung/
+│
+├── main.py
+├── berechnung.json
+└── mock.py
+
+berechnung.json
+{
+    "multiplikator": 2
+}
+
+mock.py
+from datetime import datetime
+
+
+def timestamp_senden(ergebnis):
+
+    timestamp = datetime.now()
+
+    daten = {
+        "ergebnis": ergebnis,
+        "timestamp": str(timestamp)
+    }
+
+    return daten
+main.py
+import json
+
+from mock import timestamp_senden
+
+
+class Ereigniserfassung:
+
+    # Konstruktor
+    def __init__(self):
+
+        pass
+
+    # Methode zur Berechnung
+    def berechnen(self, eingabe):
+
+        with open("berechnung.json", "r") as datei:
+
+            daten = json.load(datei)
+
+        ergebnis = eingabe * daten["multiplikator"]
+
+        return ergebnis
+
+    # Methode zur Kommunikation
+    def starten(self):
+
+        eingabe = 10
+
+        ergebnis = self.berechnen(eingabe)
+
+        rueckgabe = timestamp_senden(ergebnis)
+
+        print("Ergebnis:", rueckgabe["ergebnis"])
+
+        print("Timestamp:", rueckgabe["timestamp"])
+
+
+# Objekt erstellen
+app = Ereigniserfassung()
+
+# Programm starten
+app.starten()
+
+
+
+Was ist neu?
+Bestandteil	Bedeutung
+from mock import timestamp_senden	
+Funktion aus anderer Datei importieren
+timestamp_senden(ergebnis)	
+Ergebnis an Mock übergeben
+datetime.now()	Aktuellen Zeitpunkt ermitteln
+daten = {...}	Dictionary erstellen
+return daten	Daten zurückgeben
+rueckgabe	Rückgabewert entgegennehmen
+
+_____________________________________________
+
+Phase 4 – Python + JSON + Mock + GUI
+Ziel: Das gesamte Projekt mit einer grafischen 
+Benutzeroberfläche bedienen.
+
+Jetzt kommt Tkinter hinzu.
+Projektstruktur
+Ereigniserfassung/
+│
+├── main.py
+├── berechnung.json
+└── mock.py
+
+berechnung.json
+{
+    "multiplikator": 2
+}
+
+mock.py
+from datetime import datetime
+
+
+def timestamp_senden(ergebnis):
+
+    timestamp = datetime.now()
+
+    daten = {
+        "ergebnis": ergebnis,
+        "timestamp": str(timestamp)
+    }
+
+    return daten
+
+
+main.py
+import tkinter as tk
+import json
+
+from mock import timestamp_senden
+
+
+class Ereigniserfassung:
+
+    # Konstruktor
+    def __init__(self, fenster):
+
+        self.fenster = fenster
+
+        self.fenster.title("Ereigniserfassung")
+        self.fenster.geometry("400x250")
+
+        # Eingabefeld
+        self.eingabefeld = tk.Entry(self.fenster)
+        self.eingabefeld.pack(pady=10)
+
+        # Button
+        self.button = tk.Button(
+            self.fenster,
+            text="Berechnen",
+            command=self.starten
+        )
+
+        self.button.pack(pady=10)
+
+        # Ausgabefeld
+        self.ausgabe = tk.Label(
+            self.fenster,
+            text="Ergebnis erscheint hier"
+        )
+
+        self.ausgabe.pack(pady=10)
+
+    # Methode zur Berechnung
+    def berechnen(self, eingabe):
+
+        with open("berechnung.json", "r") as datei:
+
+            daten = json.load(datei)
+
+        ergebnis = eingabe * daten["multiplikator"]
+
+        return ergebnis
+
+    # Methode zum Starten
+    def starten(self):
+
+        eingabe = float(self.eingabefeld.get())
+
+        ergebnis = self.berechnen(eingabe)
+
+        rueckgabe = timestamp_senden(ergebnis)
+
+        self.ausgabe.config(
+            text=f"Ergebnis: {rueckgabe['ergebnis']}\n"
+                 f"Timestamp: {rueckgabe['timestamp']}"
+        )
+
+
+# GUI starten
+fenster = tk.Tk()
+
+app = Ereigniserfassung(fenster)
+
+fenster.mainloop()
+
+_____________________________________________
+Was du am Ende beherrschen sollst
+Ereigniserfassung
+│
+├── Python-Grundlagen
+│   ├── Klassen
+│   ├── Objekte
+│   ├── Attribute
+│   ├── Methoden
+│   ├── Parameter
+│   └── Rückgabewerte
+│
+├── JSON
+│   ├── Datei öffnen
+│   ├── Daten laden
+│   └── Werte auslesen
+│
+├── Mock
+│   ├── Funktionen importieren
+│   ├── Daten übergeben
+│   ├── Daten verarbeiten
+│   └── Rückgabe empfangen
+│
+└── GUI
+    ├── Eingabefeld
+    ├── Button
+    ├── Ereignissteuerung
+    └── Ausgabe
+
+______________________________
+
+Phase	Vorgehensweise
+1	main.py vollständig neu erstellen
+2	main.py erweitern und JSON-Datei neu erstellen
+3	mock.py hinzufügen und Kommunikation verstehen
+4	GUI in main.py integrieren
