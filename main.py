@@ -1,21 +1,20 @@
-
-class Calc:
-
-    def __init__(self,multiplikator):
-        self.multiplikator = multiplikator
+from datetime import datetime
 
 
-    def berechnen(self, eingabe):
+# Was: Berechnet die Spannung. Macht: Teilt Leistung durch Stromstärke. Warum: Volt = Watt / Ampere.
+leistung = 6000
+strom = float(input("Stromstärke in Ampere: "))
 
-        ergebnis = eingabe * self.multiplikator
+spannung = leistung / strom
 
-        return ergebnis
+# Was: Bewertet das Ergebnis. Macht: Ordnet die Spannung ein. Warum: Der Messwert soll direkt verständlich sein.
+if spannung > 50:
+    bewertung = "Spannung zu hoch"
+elif spannung < 20:
+    bewertung = "Spannung zu niedrig"
+else:
+    bewertung = "Spannung OK"
 
-
-app = Calc(10)
-
-eingabe = 6
-
-ergebnis = app.berechnen(eingabe)
-print(eingabe)
-
+print(f"Spannung: {spannung:g} V")
+print(f"Bewertung: {bewertung}")
+print(f"Zeitstempel: {datetime.now():%d.%m.%Y %H:%M:%S}")
